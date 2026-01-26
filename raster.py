@@ -25,14 +25,13 @@ def main(args):
         image[i, j] = list(scene.background.as_list())
         # ray from camera
         ray = camera.ray(x, y)
+        # hit ray with scene
+        hit_rec = scene.hit(ray)
         # if point is inside any primitive, set pixel color to that primitive's color
-        for primitive, color in scene:
-            hit_rec = primitive.hit(ray)
-            if hit_rec.hit:
-                # Simple shading: use the red channel as intensity
-                intensity = max(0, hit_rec.normal.dot((scene.lights[0].position - hit_rec.point).normalize()))
-                image[i, j] = [c * intensity for c in color.as_list()]
-                break  # Stop at the first primitive that contains the point
+        if hit_rec.hit:
+            # Simple shading: use the red channel as intensity
+            intensity = max(0, hit_rec.normal.dot((scene.lights[0].position - hit_rec.point).normalize()))
+            image[i, j] = [c * intensity for c in hit_rec.color.as_list()]
 
     # invert lines for correct orientation
     image = np.flipud(image)

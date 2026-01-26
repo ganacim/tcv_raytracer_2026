@@ -12,9 +12,9 @@ class Scene(BaseScene):
 
         self.background = Color(1, 1, 1)
         self.camera = Camera(
-            eye=Vector3D(1, 1, 5),
+            eye=Vector3D(1, 0, 0)*8.0,
             look_at=Vector3D(0, 0, 0),
-            up=Vector3D(0, 1, 0),
+            up=Vector3D(0, 0, 1),
             fov=45,
             aspect_ratio=4/3,
             img_width=800,
@@ -22,6 +22,6 @@ class Scene(BaseScene):
         )
         self.lights = [
             # add a point light
-            PointLight(position=Vector3D(5, 5, 5), intensity=Color(1, 1, 1))
+            PointLight(position=Vector3D(0, 0, 5), intensity=Color(1, 1, 1))
         ]
-        self.add(Ball(center=Vector3D(0, 0, 0), radius=1), Color(0.5, 0, 0))  # Red ball
+        self.add(Ball(center=Vector3D(0, 1, 0), radius=1), Color(0.5, 0, 0))  # Red ball

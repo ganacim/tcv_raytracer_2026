@@ -1,4 +1,4 @@
-from .base import Shape, HitRecord
+from .base import Shape, HitRecord, CastEpsilon
 
 class Ball(Shape):
     def __init__(self, center, radius):
@@ -16,10 +16,19 @@ class Ball(Shape):
         if discriminant < 0:
             return HitRecord(False, float('inf'), None, None)
         else:
+            hit, point, normal = False, None, None
             t = (-b - discriminant**0.5) / (2.0 * a)
-            point = ray.point_at_parameter(t)
-            normal = (point - self.center).normalize()
-            return HitRecord(True, t, point, normal)
+            if t > CastEpsilon:
+                hit = True
+                point = ray.point_at_parameter(t)
+                normal = (point - self.center).normalize()
+            else:
+                t = (-b + discriminant**0.5) / (2.0 * a)
+                if t > CastEpsilon:
+                    hit = True
+                    point = ray.point_at_parameter(t)
+                    normal = (point - self.center).normalize()
+            return HitRecord(hit, t, point, normal)
 
 class ImplicitFunction(Shape):
     def __init__(self, function):
