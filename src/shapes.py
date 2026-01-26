@@ -31,6 +31,21 @@ class Ball(Shape):
 
             return HitRecord(hit, t, point, normal)
 
+class Plane(Shape):
+    def __init__(self, point, normal):
+        super().__init__("plane")
+        self.point = point
+        self.normal = normal.normalize()
+
+    def hit(self, ray):
+        denom = self.normal.dot(ray.direction)
+        if abs(denom) > 1e-6:
+            t = (self.point - ray.origin).dot(self.normal) / denom
+            if t >= CastEpsilon:
+                point = ray.point_at_parameter(t)
+                return HitRecord(True, t, point, self.normal)
+        return HitRecord(False, float('inf'), None, None)
+
 class ImplicitFunction(Shape):
     def __init__(self, function):
         super().__init__("implicit_function")
