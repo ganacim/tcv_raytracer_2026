@@ -28,6 +28,7 @@ class Ball(Shape):
                     hit = True
                     point = ray.point_at_parameter(t)
                     normal = (point - self.center).normalize()
+
             return HitRecord(hit, t, point, normal)
 
 class ImplicitFunction(Shape):

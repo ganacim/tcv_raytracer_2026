@@ -16,7 +16,6 @@ class Camera:
         self.su = math.tan(math.radians(fov) / 2) * aspect_ratio
         self.sv = math.tan(math.radians(fov) / 2)
 
-        print(type(self.eye), type(look_at), type(up))
         self.w = (eye - look_at).normalize()
         up = up.normalize()
         #self.u = self.w.cross(up).normalize()
