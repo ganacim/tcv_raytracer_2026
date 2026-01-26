@@ -22,6 +22,6 @@ class Scene(BaseScene):
         )
         self.lights = [
             # add a point light
-            PointLight(position=Vector3D(0, 0, 5), intensity=Color(1, 1, 1))
+            PointLight(position=Vector3D(0, 5, 5), intensity=Color(1, 1, 1))
         ]
-        self.add(Ball(center=Vector3D(0, 1, 0), radius=1), Color(0.5, 0, 0))  # Red ball
+        self.add(Ball(center=Vector3D(0, 0, 0), radius=1), Color(0.5, 0, 0))  # Red ball

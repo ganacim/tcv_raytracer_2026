@@ -19,8 +19,9 @@ class Camera:
         print(type(self.eye), type(look_at), type(up))
         self.w = (eye - look_at).normalize()
         up = up.normalize()
-        self.u = self.w.cross(up).normalize()
-        self.v = self.u.cross(self.w).normalize()
+        #self.u = self.w.cross(up).normalize()
+        self.u = up.cross(self.w).normalize()
+        self.v = self.w.cross(self.u).normalize()
 
     def point_image2world(self, x, y):
         # from image coordinates to coordinates 
