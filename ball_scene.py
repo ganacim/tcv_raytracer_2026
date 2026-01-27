@@ -5,7 +5,7 @@ from src.shapes import Ball, Plane
 from src.camera import Camera
 from src.vector3d import Vector3D
 from src.light import PointLight
-from src.materials import SimpleMaterial
+from src.materials import SimpleMaterial, SimpleMaterialWithShadows
 
 # class name should be Scene
 class Scene(BaseScene):
@@ -58,7 +58,7 @@ class Scene(BaseScene):
         )
 
         # ground plane
-        gray_material = SimpleMaterial(
+        gray_material = SimpleMaterialWithShadows(
             ambient_coefficient=1,
             diffuse_coefficient=0.8,
             diffuse_color=Color(0.8, 0.8, 0.8),
