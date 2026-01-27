@@ -1,3 +1,4 @@
+from .ray import Ray
 from .camera import Camera
 from .vector3d import Vector3D
 
@@ -72,15 +73,17 @@ class BaseScene:
                 hit_rec = new_hit
                 # set material
                 hit_rec.material = material
+                hit_rec.ray = ray
         return hit_rec
 
 class HitRecord:
-    def __init__(self, hit=False, t=float('inf'), point=None, normal=None, material=None):
+    def __init__(self, hit=False, t=float('inf'), point=None, normal=None, material=None, ray=None):
         self.hit = hit
         self.t = t
         self.point = point
         self.normal = normal
         self.material = material
+        self.ray = ray
 
 class Material:
     def __init__(self):
