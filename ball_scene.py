@@ -5,6 +5,7 @@ from src.shapes import Ball, Plane
 from src.camera import Camera
 from src.vector3d import Vector3D
 from src.light import PointLight
+from src.materials import SimpleMaterial
 
 # class name should be Scene
 class Scene(BaseScene):
@@ -13,6 +14,7 @@ class Scene(BaseScene):
 
         # light blue background
         self.background = Color(0.7, 0.8, 1)
+        self.ambient_light = Color(0.1, 0.1, 0.1)
         self.camera = Camera(
             eye=Vector3D(1, 0, .3)*10.0,
             look_at=Vector3D(0, 0, 1.8),
@@ -24,8 +26,44 @@ class Scene(BaseScene):
         )
         self.lights = [
             # add a point light
-            PointLight(position=Vector3D(0, 1, 1)*10, intensity=Color(1, 1, 1))
+            PointLight(position=Vector3D(0, 1, 1)*10, color=Color(1, 1, 1), intensity=2.0)
         ]
-        self.add(Ball(center=Vector3D(0, 0, 1), radius=1), Color(0.5, 0, 0))  # Red ball
-        self.add(Ball(center=Vector3D(-1, -1, math.sqrt(2)), radius=math.sqrt(2)), Color(0, 0, 0.5))  # Blue ball
-        self.add(Plane(point=Vector3D(0, 0, 0), normal=Vector3D(0, 0, 1)), Color(0.8, 0.8, 0.8))  # Gray ground plane
+
+        # add a red ball
+        red_material = SimpleMaterial(
+            ambient_coefficient=1,
+            diffuse_coefficient=0.7,
+            diffuse_color=Color(0.5, 0, 0),
+            specular_coefficient=0.2,
+            specular_color=Color(1, 1, 1),
+            specular_shininess=32
+        )
+        self.add(
+            Ball(center=Vector3D(0, 0, 1), radius=1), 
+            red_material
+        )
+
+        # blue ball
+        blue_material = SimpleMaterial(
+            ambient_coefficient=1,
+            diffuse_coefficient=0.2,
+            diffuse_color=Color(0, 0, 0.5),
+            specular_coefficient=0.5,
+            specular_color=Color(1, 1, 0),
+            specular_shininess=32
+        )
+        self.add(
+            Ball(center=Vector3D(-1, -1, math.sqrt(2)), radius=math.sqrt(2)), 
+            blue_material
+        )
+
+        # ground plane
+        gray_material = SimpleMaterial(
+            ambient_coefficient=1,
+            diffuse_coefficient=0.8,
+            diffuse_color=Color(0.8, 0.8, 0.8),
+            specular_coefficient=0.1,
+            specular_color=Color(1, 1, 1),
+            specular_shininess=8
+        )
+        self.add(Plane(point=Vector3D(0, 0, 0), normal=Vector3D(0, 0, 1)), gray_material)

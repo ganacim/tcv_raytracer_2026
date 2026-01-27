@@ -27,11 +27,13 @@ def main(args):
         ray = camera.ray(x, y)
         # hit ray with scene
         hit_rec = scene.hit(ray)
-        # if point is inside any primitive, set pixel color to that primitive's color
+        # test if hit something
         if hit_rec.hit:
             # Simple shading: use the red channel as intensity
-            intensity = max(0, hit_rec.normal.dot((scene.lights[0].position - hit_rec.point).normalize()))
-            image[i, j] = [c * intensity for c in hit_rec.color.as_list()]
+            material = hit_rec.material
+            shaded_color = material.shade(hit_rec, scene)
+            shaded_color.clamp(0.0, 1.0)
+            image[i, j] = shaded_color.as_list()
 
     # invert lines for correct orientation
     image = np.flipud(image)
