@@ -19,14 +19,14 @@ class Scene(BaseScene):
             eye=Vector3D(1, 0, .3)*10.0,
             look_at=Vector3D(0, 0, 1.8),
             up=Vector3D(0, 0, 1),
-            fov=45,
+            fov=60,
             aspect_ratio=4/3,
             img_width=800,
             img_height=600
         )
         self.lights = [
             # add a point light
-            PointLight(position=Vector3D(0, 1, 1)*10, color=Color(1, 1, 1), intensity=2.0)
+            PointLight(position=Vector3D(0, 1, 1)*10, color=Color(1, 1, 1), intensity=1.6)
         ]
 
         # add a red ball
