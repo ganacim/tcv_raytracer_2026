@@ -37,3 +37,9 @@ class Vector3D:
 
     def __matmul__(self, other: 'Vector3D') -> 'Vector3D':
         return self.__class__(self.x * other.x, self.y * other.y, self.z * other.z)
+
+    def __str__(self) -> str:
+        return f"Vector3D({self.x}, {self.y}, {self.z})"
+
+    def __neg__(self) -> 'Vector3D':
+        return self.__class__(-self.x, -self.y, -self.z)

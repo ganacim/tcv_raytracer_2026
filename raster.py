@@ -18,6 +18,7 @@ def main(args):
     # for each pixel, determine if it is inside any primitive in the scene
     # use cartesian product for efficiency
     for i, j in tqdm(product(range(img_height), range(img_width)), total=img_height*img_width):
+    # for i, j in tqdm(product([300], [400]), total=img_height*img_width):
         # middle of pixel coordinates
         x = j + 0.5
         y = i + 0.5
