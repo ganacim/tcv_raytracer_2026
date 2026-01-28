@@ -4,7 +4,7 @@ from src.base import BaseScene, Color
 from src.shapes import Ball, Plane
 from src.camera import Camera
 from src.vector3d import Vector3D
-from src.light import PointLight
+from src.light import PointLight, AreaLight
 from src.materials import SimpleMaterial, SimpleMaterialWithShadows, TranslucidMaterial
 
 # class name should be Scene
@@ -27,7 +27,16 @@ class Scene(BaseScene):
         )
         self.lights = [
             # add a point light
-            PointLight(position=Vector3D(0, 1, 1)*10, color=Color(1, 1, 1), intensity=1.6)
+            #PointLight(position=Vector3D(0, 1, 1)*10, color=Color(1, 1, 1), intensity=1.6),
+            AreaLight(
+                position=Vector3D(0, 1, 1)*10,
+                look_at=Vector3D(0, 0, 0),
+                up=Vector3D(0, 0, 1),
+                width=4,
+                height=4,
+                color=Color(1, 1, 1),
+                intensity=1.6
+            )
         ]
 
         # add a red translucent ball

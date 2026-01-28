@@ -21,12 +21,12 @@ class SimpleMaterial(Material):
         self.specular_color = specular_color
         self.specular_shininess = specular_shininess
 
-    def shade(self, hit_record, scene, depth=0):
+    def shade(self, hit_record, scene):
         shaded_color = Color(0, 0, 0)
         # Ambient component
         amb_color = scene.ambient_light * self.ambient_coefficient 
         for light in scene.lights:
-            light_vector = light.position - hit_record.point
+            light_vector = light.position() - hit_record.point
 
             # Diffuse component
             light_dir = light_vector.normalize()
@@ -48,12 +48,12 @@ class SimpleMaterialWithShadows(SimpleMaterial):
     def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32):
         super().__init__(ambient_coefficient, diffuse_coefficient, diffuse_color, specular_coefficient, specular_color, specular_shininess)
 
-    def shade(self, hit_record, scene, depth=0):
+    def shade(self, hit_record, scene):
         shaded_color = Color(0, 0, 0)
         # Ambient component
         amb_color = scene.ambient_light * self.ambient_coefficient 
         for light in scene.lights:
-            light_vector = light.position - hit_record.point
+            light_vector = light.position() - hit_record.point
 
             # add ambient component once
             shaded_color += amb_color * light.intensity
@@ -86,14 +86,14 @@ class TranslucidMaterial(SimpleMaterial):
         self.transmission_coefficient = transmission_coefficient
         self.refraction_index = refraction_index
 
-    def shade(self, hit_record, scene, depth=0):
+    def shade(self, hit_record, scene):
         # Ambient component
         shaded_color = scene.ambient_light * self.ambient_coefficient 
         origin = hit_record.ray.origin
         view_dir = (origin - hit_record.point).normalize()
 
         for light in scene.lights:
-            light_vector = light.position - hit_record.point
+            light_vector = light.position() - hit_record.point
             # # Diffuse component
             light_dir = light_vector.normalize()
             diff_intensity = max(hit_record.normal.dot(light_dir), 0)
@@ -105,7 +105,7 @@ class TranslucidMaterial(SimpleMaterial):
             shaded_color += (self.specular_color @ light.color) * self.specular_coefficient * spec_intensity*light.intensity
 
         transmitted_color = Color(1, 0, 0)
-        if depth < scene.max_depth:
+        if hit_record.ray.depth < scene.max_depth:
             # transmission component
             c = hit_record.normal.dot(view_dir)
             n = hit_record.normal
@@ -121,11 +121,11 @@ class TranslucidMaterial(SimpleMaterial):
             k = 1 - eta**2 * (1 - c**2)
             if k >= 0: # if k < 0 total internal reflection occurs
                 refract_dir =  (-view_dir * eta  + n * (eta * c - math.sqrt(k))).normalize()
-                transmission_ray = Ray(hit_record.point, refract_dir)
+                transmission_ray = Ray(hit_record.point, refract_dir, hit_record.ray.depth + 1)
                 transmission_hit = scene.hit(transmission_ray)
                 if transmission_hit.hit:
                     transmission_material = transmission_hit.material
-                    transmitted_color = transmission_material.shade(transmission_hit, scene, depth + 1) * self.transmission_coefficient
+                    transmitted_color = transmission_material.shade(transmission_hit, scene) * self.transmission_coefficient
                 else:
                     transmitted_color = scene.background * self.transmission_coefficient
         else:
