@@ -39,6 +39,7 @@ class Scene(BaseScene):
             specular_color=Color(1, 1, 1),
             specular_shininess=32,
             transmission_coefficient=0.8,
+            refraction_index=1.5
         )
         self.add(
             Ball(center=Vector3D(0, 0, 1), radius=1), 

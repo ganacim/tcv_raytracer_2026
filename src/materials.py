@@ -81,9 +81,10 @@ class SimpleMaterialWithShadows(SimpleMaterial):
         return shaded_color
 
 class TranslucidMaterial(SimpleMaterial):
-    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32, transmission_coefficient: float = 0.5):
+    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32, transmission_coefficient: float = 0.5, refraction_index: float = 1.5):
         super().__init__(ambient_coefficient, diffuse_coefficient, diffuse_color, specular_coefficient, specular_color, specular_shininess)
         self.transmission_coefficient = transmission_coefficient
+        self.refraction_index = refraction_index
 
     def shade(self, hit_record, scene, depth=0):
         # Ambient component
@@ -108,7 +109,10 @@ class TranslucidMaterial(SimpleMaterial):
             # transmission component
             c = hit_record.normal.dot(view_dir)
             n = hit_record.normal
-            eta = 1.0 / 1.1  # assuming air to glass
+            # we assume that outside the object is air with refraction index = 1.0
+            # this is a simplification. A more complete implementation would track
+            # whether we are inside or outside the object and use the appropriate refraction indices
+            eta = 1.0 / self.refraction_index
             if c < 0:
                 # we are exiting
                 n = -n
