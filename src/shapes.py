@@ -1,3 +1,4 @@
+from src.vector3d import Vector3D
 from .base import Shape, HitRecord, CastEpsilon
 
 class Ball(Shape):
@@ -44,6 +45,29 @@ class Plane(Shape):
             if t >= CastEpsilon:
                 point = ray.point_at_parameter(t)
                 return HitRecord(True, t, point, self.normal)
+        return HitRecord(False, float('inf'), None, None)
+
+class PlaneUV(Shape):
+    def __init__(self, point, normal, forward_direction):
+        super().__init__("plane")
+        self.point = point
+        self.normal = normal.normalize()
+        self.forward_direction = forward_direction.normalize()
+        # compute right direction
+        self.right_direction = self.normal.cross(self.forward_direction).normalize()
+
+    def hit(self, ray):
+        denom = self.normal.dot(ray.direction)
+        if abs(denom) > 1e-6:
+            t = (self.point - ray.origin).dot(self.normal) / denom
+            if t >= CastEpsilon:
+                point = ray.point_at_parameter(t)
+                # Calculate UV coordinates
+                vec = point - self.point
+                u = vec.dot(self.right_direction)
+                v = vec.dot(self.forward_direction)
+                uv = Vector3D(u, v, 0)
+                return HitRecord(True, t, point, self.normal, uv=uv)
         return HitRecord(False, float('inf'), None, None)
 
 class ImplicitFunction(Shape):

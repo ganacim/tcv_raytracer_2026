@@ -1,11 +1,11 @@
 # defines a scene with a ball using implicit function
 import math
 from src.base import BaseScene, Color
-from src.shapes import Ball, Plane
+from src.shapes import Ball, PlaneUV
 from src.camera import Camera
 from src.vector3d import Vector3D
 from src.light import PointLight, AreaLight
-from src.materials import SimpleMaterial, SimpleMaterialWithShadows, TranslucidMaterial
+from src.materials import SimpleMaterial, SimpleMaterialWithShadows, TranslucidMaterial, CheckerboardMaterial
 
 # class name should be Scene
 class Scene(BaseScene):
@@ -51,7 +51,7 @@ class Scene(BaseScene):
             refraction_index=1.5
         )
         self.add(
-            Ball(center=Vector3D(0, 0, 1), radius=1), 
+            Ball(center=Vector3D(0, 0, 1.2), radius=1), 
             red_material
         )
 
@@ -71,12 +71,11 @@ class Scene(BaseScene):
         )
 
         # ground plane
-        gray_material = SimpleMaterialWithShadows(
+        gray_material = CheckerboardMaterial(
             ambient_coefficient=1,
             diffuse_coefficient=0.8,
-            diffuse_color=Color(0.8, 0.8, 0.8),
-            specular_coefficient=0.1,
-            specular_color=Color(1, 1, 1),
-            specular_shininess=8
+            square_size=1.0,
+            white_color=Color(0.9, 0.9, 0.9),
+            black_color=Color(0.2, 0.2, 0.2)
         )
-        self.add(Plane(point=Vector3D(0, 0, 0), normal=Vector3D(0, 0, 1)), gray_material)
+        self.add(PlaneUV(point=Vector3D(0, 0, 0), normal=Vector3D(0, 0, 1), forward_direction=Vector3D(1, 1, 0)), gray_material)

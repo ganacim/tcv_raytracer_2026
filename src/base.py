@@ -77,13 +77,14 @@ class BaseScene:
         return hit_rec
 
 class HitRecord:
-    def __init__(self, hit=False, t=float('inf'), point=None, normal=None, material=None, ray=None):
+    def __init__(self, hit=False, t=float('inf'), point=None, normal=None, material=None, ray=None, uv=None):
         self.hit = hit
         self.t = t
         self.point = point
         self.normal = normal
         self.material = material
         self.ray = ray
+        self.uv = uv
 
 class Material:
     def __init__(self):

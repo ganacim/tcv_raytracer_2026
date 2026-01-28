@@ -80,6 +80,46 @@ class SimpleMaterialWithShadows(SimpleMaterial):
 
         return shaded_color
 
+class CheckerboardMaterial(SimpleMaterial):
+    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, square_size: float, white_color: Color = Color(1,1,1), black_color: Color = Color(0,0,0)):
+        super().__init__(ambient_coefficient, diffuse_coefficient, Color(0, 0, 0), 0, Color(0,0,0), 32)
+        self.square_size = square_size
+        self.white_color = white_color
+        self.black_color = black_color
+
+    def shade(self, hit_record, scene):
+        shaded_color = Color(0, 0, 0)
+        # Ambient component
+        amb_color = scene.ambient_light * self.ambient_coefficient 
+        for light in scene.lights:
+            light_vector = light.position() - hit_record.point
+
+            # add ambient component once
+            shaded_color += amb_color * light.intensity
+
+            # Shadow check
+            shadow_ray = Ray(hit_record.point + hit_record.normal * CastEpsilon, light_vector.normalize())
+            shadow_hit = scene.hit(shadow_ray)
+            if shadow_hit.hit and shadow_hit.t < light_vector.length():
+                continue  # In shadow, skip this light
+
+            # Diffuse component from checkerboard pattern
+            u = hit_record.uv.x / self.square_size
+            v = hit_record.uv.y / self.square_size
+
+            diffuse_color = self.black_color  # black
+            if (int(math.floor(u)) + int(math.floor(v))) % 2 == 0:
+                diffuse_color = self.white_color  # white
+
+            light_dir = light_vector.normalize()
+            diff_intensity = max(hit_record.normal.dot(light_dir), 0)
+            diff_color = (diffuse_color @ light.color) * (self.diffuse_coefficient * diff_intensity)
+
+            # Accumulate color contributions
+            shaded_color += diff_color * light.intensity
+
+        return shaded_color
+
 class TranslucidMaterial(SimpleMaterial):
     def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32, transmission_coefficient: float = 0.5, refraction_index: float = 1.5):
         super().__init__(ambient_coefficient, diffuse_coefficient, diffuse_color, specular_coefficient, specular_color, specular_shininess)
