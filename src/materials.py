@@ -132,32 +132,37 @@ class TranslucidMaterial(SimpleMaterial):
         origin = hit_record.ray.origin
         view_dir = (origin - hit_record.point).normalize()
 
+        # we assume that outside the object is air with refraction index = 1.0
+        # this is a simplification. A more complete implementation would track
+        # whether we are inside or outside the object and use the appropriate refraction indices
+        eta = 1.0 / self.refraction_index
+
+        # We need to handle the case when we are inside the object
+        c = hit_record.normal.dot(view_dir)
+        n = hit_record.normal
+        if c < 0:
+            # we are inside the object
+            # flip normal and adjust eta
+            n = -n
+            eta = 1.0 / eta
+            # we also need to flip c so refraction calculations work correctly
+            c = -c
+
         for light in scene.lights:
             light_vector = light.position() - hit_record.point
             # # Diffuse component
             light_dir = light_vector.normalize()
-            diff_intensity = max(hit_record.normal.dot(light_dir), 0)
+            diff_intensity = max(n.dot(light_dir), 0)
             shaded_color += (self.diffuse_color @ light.color) * (self.diffuse_coefficient * diff_intensity)*light.intensity
 
             # # Specular component
-            reflect_dir = (hit_record.normal * 2 * hit_record.normal.dot(light_dir) - light_dir).normalize()
+            reflect_dir = (n * 2 * n.dot(light_dir) - light_dir).normalize()
             spec_intensity = max(view_dir.dot(reflect_dir), 0) ** self.specular_shininess
             shaded_color += (self.specular_color @ light.color) * self.specular_coefficient * spec_intensity*light.intensity
 
         transmitted_color = Color(1, 0, 0)
         if hit_record.ray.depth < scene.max_depth:
             # transmission component
-            c = hit_record.normal.dot(view_dir)
-            n = hit_record.normal
-            # we assume that outside the object is air with refraction index = 1.0
-            # this is a simplification. A more complete implementation would track
-            # whether we are inside or outside the object and use the appropriate refraction indices
-            eta = 1.0 / self.refraction_index
-            if c < 0:
-                # we are exiting
-                n = -n
-                eta = 1.0 / eta
-                c = -c
             k = 1 - eta**2 * (1 - c**2)
             if k >= 0: # if k < 0 total internal reflection occurs
                 refract_dir =  (-view_dir * eta  + n * (eta * c - math.sqrt(k))).normalize()
