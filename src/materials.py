@@ -4,6 +4,16 @@ from .base import Color, CastEpsilon, Material
 from .ray import Ray
 from .vector3d import Vector3D
 
+class ColorMaterial(Material):
+    def __init__(self,
+                diffuse_color: Color,
+    ):
+        super().__init__()
+        self.diffuse_color = diffuse_color
+
+    def shade(self, hit_record, scene):
+        return self.diffuse_color
+
 class SimpleMaterial(Material):
     def __init__(self,
                 ambient_coefficient: float,

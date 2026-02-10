@@ -20,7 +20,7 @@ class Scene(BaseScene):
             eye=Vector3D(1, 0, .3)*10.0,
             look_at=Vector3D(0, 0, 1.8),
             up=Vector3D(0, 0, 1),
-            fov=60,
+            fov=30,
             img_width=800,
             img_height=600
         )
