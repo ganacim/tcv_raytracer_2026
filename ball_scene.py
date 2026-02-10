@@ -21,7 +21,6 @@ class Scene(BaseScene):
             look_at=Vector3D(0, 0, 1.8),
             up=Vector3D(0, 0, 1),
             fov=60,
-            aspect_ratio=4/3,
             img_width=800,
             img_height=600
         )

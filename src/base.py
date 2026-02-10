@@ -49,7 +49,6 @@ class BaseScene:
             look_at=Vector3D(0, 0, 0),
             up=Vector3D(0, 1, 0),
             fov=45,
-            aspect_ratio=4/3,
             img_width=800,
             img_height=600
         )
