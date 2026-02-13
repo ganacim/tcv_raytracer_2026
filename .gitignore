@@ -30,3 +30,6 @@ output.png
 *.o
 *.so
 *.egg-info
+.pre-commit-cache/
+
+poetry.lock
