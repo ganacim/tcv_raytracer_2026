@@ -1,12 +1,14 @@
 import math
 
-from .base import Color, CastEpsilon, Material
+from .base import CastEpsilon, Color, Material
 from .ray import Ray
 from .vector3d import Vector3D
 
+
 class ColorMaterial(Material):
-    def __init__(self,
-                diffuse_color: Color,
+    def __init__(
+        self,
+        diffuse_color: Color,
     ):
         super().__init__()
         self.diffuse_color = diffuse_color
@@ -14,14 +16,16 @@ class ColorMaterial(Material):
     def shade(self, hit_record, scene):
         return self.diffuse_color
 
+
 class SimpleMaterial(Material):
-    def __init__(self,
-                ambient_coefficient: float,
-                diffuse_coefficient: float,
-                diffuse_color: Color,
-                specular_coefficient: float,
-                specular_color: Color,
-                specular_shininess: float = 32
+    def __init__(
+        self,
+        ambient_coefficient: float,
+        diffuse_coefficient: float,
+        diffuse_color: Color,
+        specular_coefficient: float,
+        specular_color: Color,
+        specular_shininess: float = 32,
     ):
         super().__init__()
         self.ambient_coefficient = ambient_coefficient
@@ -34,7 +38,7 @@ class SimpleMaterial(Material):
     def shade(self, hit_record, scene):
         shaded_color = Color(0, 0, 0)
         # Ambient component
-        amb_color = scene.ambient_light * self.ambient_coefficient 
+        amb_color = scene.ambient_light * self.ambient_coefficient
         for light in scene.lights:
             light_vector = light.position() - hit_record.point
 
@@ -54,14 +58,30 @@ class SimpleMaterial(Material):
 
         return shaded_color
 
+
 class SimpleMaterialWithShadows(SimpleMaterial):
-    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32):
-        super().__init__(ambient_coefficient, diffuse_coefficient, diffuse_color, specular_coefficient, specular_color, specular_shininess)
+    def __init__(
+        self,
+        ambient_coefficient: float,
+        diffuse_coefficient: float,
+        diffuse_color: Color,
+        specular_coefficient: float,
+        specular_color: Color,
+        specular_shininess: float = 32,
+    ):
+        super().__init__(
+            ambient_coefficient,
+            diffuse_coefficient,
+            diffuse_color,
+            specular_coefficient,
+            specular_color,
+            specular_shininess,
+        )
 
     def shade(self, hit_record, scene):
         shaded_color = Color(0, 0, 0)
         # Ambient component
-        amb_color = scene.ambient_light * self.ambient_coefficient 
+        amb_color = scene.ambient_light * self.ambient_coefficient
         for light in scene.lights:
             light_vector = light.position() - hit_record.point
 
@@ -90,9 +110,17 @@ class SimpleMaterialWithShadows(SimpleMaterial):
 
         return shaded_color
 
+
 class CheckerboardMaterial(SimpleMaterial):
-    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, square_size: float, white_color: Color = Color(1,1,1), black_color: Color = Color(0,0,0)):
-        super().__init__(ambient_coefficient, diffuse_coefficient, Color(0, 0, 0), 0, Color(0,0,0), 32)
+    def __init__(
+        self,
+        ambient_coefficient: float,
+        diffuse_coefficient: float,
+        square_size: float,
+        white_color: Color = Color(1, 1, 1),
+        black_color: Color = Color(0, 0, 0),
+    ):
+        super().__init__(ambient_coefficient, diffuse_coefficient, Color(0, 0, 0), 0, Color(0, 0, 0), 32)
         self.square_size = square_size
         self.white_color = white_color
         self.black_color = black_color
@@ -100,7 +128,7 @@ class CheckerboardMaterial(SimpleMaterial):
     def shade(self, hit_record, scene):
         shaded_color = Color(0, 0, 0)
         # Ambient component
-        amb_color = scene.ambient_light * self.ambient_coefficient 
+        amb_color = scene.ambient_light * self.ambient_coefficient
         for light in scene.lights:
             light_vector = light.position() - hit_record.point
 
@@ -130,17 +158,43 @@ class CheckerboardMaterial(SimpleMaterial):
 
         return shaded_color
 
+
 class TranslucidMaterial(SimpleMaterial):
-    def __init__(self, ambient_coefficient: float, diffuse_coefficient: float, diffuse_color: Color, specular_coefficient: float, specular_color: Color, specular_shininess: float = 32, transmission_coefficient: float = 0.5, refraction_index: float = 1.5):
-        super().__init__(ambient_coefficient, diffuse_coefficient, diffuse_color, specular_coefficient, specular_color, specular_shininess)
+    def __init__(
+        self,
+        ambient_coefficient: float,
+        diffuse_coefficient: float,
+        diffuse_color: Color,
+        specular_coefficient: float,
+        specular_color: Color,
+        specular_shininess: float = 32,
+        transmission_coefficient: float = 0.5,
+        refraction_index: float = 1.5,
+        roughness: float = 0.0,
+    ):
+        super().__init__(
+            ambient_coefficient,
+            diffuse_coefficient,
+            diffuse_color,
+            specular_coefficient,
+            specular_color,
+            specular_shininess,
+        )
         self.transmission_coefficient = transmission_coefficient
         self.refraction_index = refraction_index
+        self.roughness = roughness
 
     def shade(self, hit_record, scene):
         # Ambient component
-        shaded_color = scene.ambient_light * self.ambient_coefficient 
+        shaded_color = scene.ambient_light * self.ambient_coefficient
         origin = hit_record.ray.origin
         view_dir = (origin - hit_record.point).normalize()
+
+        normal = hit_record.normal
+        if self.roughness > 0:
+            # add some randomness to the normal for rough materials
+            random_vec = Vector3D.random_in_unit_sphere() * self.roughness
+            normal = (normal + random_vec).normalize()
 
         # we assume that outside the object is air with refraction index = 1.0
         # this is a simplification. A more complete implementation would track
@@ -148,8 +202,8 @@ class TranslucidMaterial(SimpleMaterial):
         eta = 1.0 / self.refraction_index
 
         # We need to handle the case when we are inside the object
-        c = hit_record.normal.dot(view_dir)
-        n = hit_record.normal
+        c = normal.dot(view_dir)
+        n = normal
         if c < 0:
             # we are inside the object
             # flip normal and adjust eta
@@ -163,29 +217,42 @@ class TranslucidMaterial(SimpleMaterial):
             # # Diffuse component
             light_dir = light_vector.normalize()
             diff_intensity = max(n.dot(light_dir), 0)
-            shaded_color += (self.diffuse_color @ light.color) * (self.diffuse_coefficient * diff_intensity)*light.intensity
+            shaded_color += (
+                (self.diffuse_color @ light.color) * (self.diffuse_coefficient * diff_intensity) * light.intensity
+            )
 
             # # Specular component
             reflect_dir = (n * 2 * n.dot(light_dir) - light_dir).normalize()
             spec_intensity = max(view_dir.dot(reflect_dir), 0) ** self.specular_shininess
-            shaded_color += (self.specular_color @ light.color) * self.specular_coefficient * spec_intensity*light.intensity
+            shaded_color += (
+                (self.specular_color @ light.color) * self.specular_coefficient * spec_intensity * light.intensity
+            )
 
-        transmitted_color = Color(1, 0, 0)
+        transmitted_color = Color(0, 0, 0)
         if hit_record.ray.depth < scene.max_depth:
             # transmission component
             k = 1 - eta**2 * (1 - c**2)
-            if k >= 0: # if k < 0 total internal reflection occurs
-                refract_dir =  (-view_dir * eta  + n * (eta * c - math.sqrt(k))).normalize()
+            transmitted_color = scene.background * self.transmission_coefficient
+            if k >= 0:  # if k < 0 total internal reflection occurs
+                refract_dir = (-view_dir * eta + n * (eta * c - math.sqrt(k))).normalize()
                 transmission_ray = Ray(hit_record.point, refract_dir, hit_record.ray.depth + 1)
                 transmission_hit = scene.hit(transmission_ray)
                 if transmission_hit.hit:
                     transmission_material = transmission_hit.material
-                    transmitted_color = transmission_material.shade(transmission_hit, scene) * self.transmission_coefficient
-                else:
-                    transmitted_color = scene.background * self.transmission_coefficient
+                    transmitted_color = (
+                        transmission_material.shade(transmission_hit, scene) * self.transmission_coefficient
+                    )
+            else:
+                # total internal reflection, treat as perfect mirror
+                reflect_dir = (n * 2 * n.dot(view_dir) - view_dir).normalize()
+                reflection_ray = Ray(hit_record.point, reflect_dir, hit_record.ray.depth + 1)
+                reflection_hit = scene.hit(reflection_ray)
+                if reflection_hit.hit:
+                    reflection_material = reflection_hit.material
+                    transmitted_color = reflection_material.shade(reflection_hit, scene) * self.transmission_coefficient
         else:
             transmitted_color = Color(0, 1, 0)
-            
+
             # Accumulate color contributions
         shaded_color += transmitted_color
 
